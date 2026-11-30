@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/daily-reminder",
       "schedule": "0 8 * * 1-5"
+    },
+    {
+      "path": "/api/cron/launch-mail",
+      "schedule": "45 15 30 11 *"
     }
   ]
 }

@@ -14,35 +14,50 @@ export type DailyMessage = {
   details?: string;
 };
 
+// Vendredi : le Renne récupère les chocolats du samedi ; lundi : ceux du dimanche
+function rennePickupDay(dateStr: string): string {
+  const day = new Date(dateStr + "T00:00:00").getDay();
+  if (day === 5) return "du samedi";
+  if (day === 1) return "du dimanche";
+  return "du week-end suivant";
+}
+
 function buildMessageForJoker(
   joker: JokerType,
   giverName: string,
-  receiverName: string
+  receiverName: string,
+  date: string
 ): DailyMessage {
   switch (joker) {
-    case "VOL":
-      return {
-        title: `Aujourd’hui tu aurais dû donner un chocolat à ${receiverName},`,
-        subtitle: `mais tu as un JOKER PERE FOUETTARD 😈`,
-        details: `👉 C’est toi qui manges ton chocolat aujourd’hui 😈`,
-      };
-    case "PARTAGE":
-      return {
-        title: `Aujourd’hui tu aurais dû donner ton chocolat à ${receiverName},`,
-        subtitle: `mais tu as un JOKER PARTAGE 🍫`,
-        details: `👉 Vous mangez le chocolat ensemble (moitié-moitié… ou comme vous voulez 😏)`,
-      };
     case "GENTILLESSE":
       return {
         title: `Aujourd’hui, tu donnes ton chocolat à ${receiverName} comme prévu 🍫`,
         subtitle: `💌 JOKER GENTILLESSE`,
-        details: `👉 Tu dois l’accompagner d’un mot gentil (post-it, mail, Slack, comme tu veux 💬)`,
+        details: `👉 Accompagne-le d’un petit mot gentil.`,
       };
-    case "MYSTERE":
+    case "RENNE":
       return {
-        title: `Aujourd’hui, tu dois déposer ton chocolat en cachette sur le bureau de ${receiverName} 🕵️‍♀️`,
-        subtitle: `🕵️‍♀️ JOKER MYSTÈRE`,
-        details: `👉 Essaye qu’elle ne te voie pas !`,
+        title: `Aujourd’hui, tu donnes ton chocolat à ${receiverName}, et tu deviens le Renne 🦌`,
+        subtitle: `🦌 JOKER RENNE`,
+        details: `👉 Tu récupères tous les chocolats ${rennePickupDay(date)} et, à 14 h, tu fais le tour de tous les bureaux pour les proposer à chacun.`,
+      };
+    case "DEFI":
+      return {
+        title: `Aujourd’hui, tu défies ${receiverName} avec ton chocolat en jeu 🎲`,
+        subtitle: `🎲 JOKER DÉFI`,
+        details: `👉 Propose un jeu (pierre-feuille-ciseaux, devinette, quiz…). Si tu gagnes, tu gardes le chocolat ; si tu perds, il est pour ${receiverName}.`,
+      };
+    case "ELFE":
+      return {
+        title: `Aujourd’hui, tu offres 20 minutes d’échange à ${receiverName} 🧝`,
+        subtitle: `🧝 JOKER ELFE`,
+        details: `👉 Sur un sujet de son choix (un dossier, une question métier, un conseil, une mini-formation). Le chocolat est donné quand même.`,
+      };
+    case "DJ":
+      return {
+        title: `Aujourd’hui, tu donnes ton chocolat à ${receiverName} comme d’habitude 🍫`,
+        subtitle: `🎶 JOKER DJ`,
+        details: `👉 Choisis un titre de Noël à ajouter à la playlist du site.`,
       };
     default:
       // Cas de secours : joker inconnu / non géré
@@ -73,15 +88,7 @@ export function buildDailyMessage(
   return buildMessageForJoker(
     assignment.joker,
     giver.firstName,
-    receiver.firstName
+    receiver.firstName,
+    assignment.date
   );
-}
-
-// Message spécial "Chocolat collectif"
-export function buildCollectiveMessage(): DailyMessage {
-  return {
-    title: "Aujourd’hui : Journée Chocolat Collectif 🎉",
-    details:
-      "Tout le monde ramène / partage quelque chose… et tout le monde se sert !",
-  };
 }

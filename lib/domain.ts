@@ -1,11 +1,6 @@
 // lib/domain.ts
 
-export type JokerType =
-  | "VOL"
-  | "PARTAGE"
-  | "GENTILLESSE"
-  | "MYSTERE"
-  | "COMMUN";
+export type JokerType = "GENTILLESSE" | "RENNE" | "DEFI" | "ELFE" | "DJ";
 
 export type Participant = {
   id: string;

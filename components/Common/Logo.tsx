@@ -11,7 +11,8 @@ interface LogoProps {
 const Logo: React.FC<LogoProps> = ({ ...props }) => {
   return (
     <Image
-      className={clsx(`${props.className}`)}
+      className={clsx(props.className)}
+      style={{ width: props.width, height: "auto" }}
       src={aopsLogo}
       width={props.width}
       height={props.height}

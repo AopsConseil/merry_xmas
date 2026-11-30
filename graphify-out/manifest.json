@@ -1,0 +1,272 @@
+{
+  "advent.json": {
+    "mtime": 1795685563.5898438,
+    "seen": 1795685812.7857316,
+    "ast_hash": "b07cf89ca646af31207da47c69590b6f",
+    "semantic_hash": "b07cf89ca646af31207da47c69590b6f"
+  },
+  "app/admin/jokers/page.tsx": {
+    "mtime": 1795685234.3211272,
+    "seen": 1795685812.7857375,
+    "ast_hash": "60c4864541869edb295d4fa6d7abcbbf",
+    "semantic_hash": "60c4864541869edb295d4fa6d7abcbbf"
+  },
+  "app/api/cron/daily-reminder/route.ts": {
+    "mtime": 1795685234.3211272,
+    "seen": 1795685812.7857401,
+    "ast_hash": "1dd62ce6e326dda50ac289513bea9cce",
+    "semantic_hash": "1dd62ce6e326dda50ac289513bea9cce"
+  },
+  "app/jour/[day]/page.tsx": {
+    "mtime": 1795685234.3211272,
+    "seen": 1795685812.7857416,
+    "ast_hash": "3bd7486bcda2ace1ec7c33f962271b7b",
+    "semantic_hash": "3bd7486bcda2ace1ec7c33f962271b7b"
+  },
+  "app/layout.tsx": {
+    "mtime": 1795685512.7776742,
+    "seen": 1795685812.7857425,
+    "ast_hash": "ee5b8d6a9f59aaedff81ba6fe4ddf0ff",
+    "semantic_hash": "ee5b8d6a9f59aaedff81ba6fe4ddf0ff"
+  },
+  "app/page.tsx": {
+    "mtime": 1795685512.7901058,
+    "seen": 1795685812.7857437,
+    "ast_hash": "78e0cb718db36bfbcf59333e936104ad",
+    "semantic_hash": "78e0cb718db36bfbcf59333e936104ad"
+  },
+  "components/Common/ChristmasPlayer.tsx": {
+    "mtime": 1764607435.5869362,
+    "seen": 1795685812.785745,
+    "ast_hash": "c768a84f84929b622ef147921247b22f",
+    "semantic_hash": "c768a84f84929b622ef147921247b22f"
+  },
+  "components/Common/Logo.tsx": {
+    "mtime": 1764326424.10678,
+    "seen": 1795685812.7857459,
+    "ast_hash": "5abfce0c5e77112de255413cd0e52067",
+    "semantic_hash": "5abfce0c5e77112de255413cd0e52067"
+  },
+  "components/Common/Snow.tsx": {
+    "mtime": 1764340810.197899,
+    "seen": 1795685812.785747,
+    "ast_hash": "26f9a61057f630be8198ee0ec42a7e31",
+    "semantic_hash": "26f9a61057f630be8198ee0ec42a7e31"
+  },
+  "eslint.config.mjs": {
+    "mtime": 1764325336.0241804,
+    "seen": 1795685812.785748,
+    "ast_hash": "dfa1f5f6a7037bf39dc510f30b180002",
+    "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "lib/data.ts": {
+    "mtime": 1764353808.785277,
+    "seen": 1795685812.785749,
+    "ast_hash": "ca6ebbd889034adefba38229235bbd66",
+    "semantic_hash": "ca6ebbd889034adefba38229235bbd66"
+  },
+  "lib/domain.ts": {
+    "mtime": 1795685234.3225605,
+    "seen": 1795685812.7857504,
+    "ast_hash": "f152b36815ce8c90c0e1369ba832b5d9",
+    "semantic_hash": "f152b36815ce8c90c0e1369ba832b5d9"
+  },
+  "lib/giftGenerator.ts": {
+    "mtime": 1795685512.7775805,
+    "seen": 1795685812.785751,
+    "ast_hash": "b40f23553905814c569d35cf15ef8fe4",
+    "semantic_hash": "b40f23553905814c569d35cf15ef8fe4"
+  },
+  "lib/jokerGenerator.ts": {
+    "mtime": 1795685512.7760599,
+    "seen": 1795685812.785752,
+    "ast_hash": "3aa228ea01d528b59c75d8067647d371",
+    "semantic_hash": "3aa228ea01d528b59c75d8067647d371"
+  },
+  "lib/messages.ts": {
+    "mtime": 1795685539.8189619,
+    "seen": 1795685812.785753,
+    "ast_hash": "a93a0f33c42ccb682c70f529aa5ec455",
+    "semantic_hash": "a93a0f33c42ccb682c70f529aa5ec455"
+  },
+  "lib/seededRandom.ts": {
+    "mtime": 1764345377.1516876,
+    "seen": 1795685812.785754,
+    "ast_hash": "bdf605553fa2131409a0e274beed1cec",
+    "semantic_hash": "bdf605553fa2131409a0e274beed1cec"
+  },
+  "lib/types.ts": {
+    "mtime": 1795685539.822239,
+    "seen": 1795685812.785755,
+    "ast_hash": "da62002fe5cdf4385771d913559c769b",
+    "semantic_hash": "da62002fe5cdf4385771d913559c769b"
+  },
+  "next.config.ts": {
+    "mtime": 1764325336.0251803,
+    "seen": 1795685812.7857556,
+    "ast_hash": "9b77af189a21a7a64e4bd7a426f64176",
+    "semantic_hash": "9b77af189a21a7a64e4bd7a426f64176"
+  },
+  "package.json": {
+    "mtime": 1794487414.324416,
+    "seen": 1795685812.7857563,
+    "ast_hash": "acc837dbe263da93ce2d7c9885911ce9",
+    "semantic_hash": "acc837dbe263da93ce2d7c9885911ce9"
+  },
+  "postcss.config.mjs": {
+    "mtime": 1764325336.0251803,
+    "seen": 1795685812.7857575,
+    "ast_hash": "239f3ebf717465dc636818a1a619398d",
+    "semantic_hash": "239f3ebf717465dc636818a1a619398d"
+  },
+  "scripts/generateAdvent.ts": {
+    "mtime": 1795685512.777633,
+    "seen": 1795685812.7857583,
+    "ast_hash": "73e8d0ec2c8a0c326938ce3edafd3801",
+    "semantic_hash": "73e8d0ec2c8a0c326938ce3edafd3801"
+  },
+  "tsconfig.json": {
+    "mtime": 1764325336.0361805,
+    "seen": 1795685812.785759,
+    "ast_hash": "02fc19ad21338c2ab820a70136310db4",
+    "semantic_hash": "02fc19ad21338c2ab820a70136310db4"
+  },
+  "vercel.json": {
+    "mtime": 1764353822.373322,
+    "seen": 1795685812.78576,
+    "ast_hash": "707b0fe9a0016d77823cc6f840a599a4",
+    "semantic_hash": "707b0fe9a0016d77823cc6f840a599a4"
+  },
+  "README.md": {
+    "mtime": 1764325336.0251803,
+    "seen": 1795685812.785761,
+    "ast_hash": "f15aaa42d5d299d091b1171097ea56ad",
+    "semantic_hash": "f15aaa42d5d299d091b1171097ea56ad"
+  },
+  "pnpm-workspace.yaml": {
+    "mtime": 1794487432.1057284,
+    "seen": 1795685812.7857618,
+    "ast_hash": "15d6b2e1dd00d18eba3999817c9ded33",
+    "semantic_hash": "15d6b2e1dd00d18eba3999817c9ded33"
+  },
+  "app/android-chrome-192x192.png": {
+    "mtime": 1764349953.8284736,
+    "seen": 1795685812.7857625,
+    "ast_hash": "a997d333d31b4bf78af23716aac8626e",
+    "semantic_hash": "a997d333d31b4bf78af23716aac8626e"
+  },
+  "app/android-chrome-512x512.png": {
+    "mtime": 1764349953.996474,
+    "seen": 1795685812.7857635,
+    "ast_hash": "d7909f2ba88fb23264dd85eeb754c497",
+    "semantic_hash": "d7909f2ba88fb23264dd85eeb754c497"
+  },
+  "app/apple-touch-icon.png": {
+    "mtime": 1764349954.0954745,
+    "seen": 1795685812.7857645,
+    "ast_hash": "0472b4b38bd5bd878f538f7c14f8eb03",
+    "semantic_hash": "0472b4b38bd5bd878f538f7c14f8eb03"
+  },
+  "app/favicon-16x16.png": {
+    "mtime": 1764349954.224475,
+    "seen": 1795685812.7857652,
+    "ast_hash": "1201ee2fadf36e9c557e1cb44e1aff33",
+    "semantic_hash": "1201ee2fadf36e9c557e1cb44e1aff33"
+  },
+  "app/favicon-32x32.png": {
+    "mtime": 1764349954.2834752,
+    "seen": 1795685812.7857661,
+    "ast_hash": "c212fc39fa2b686ad8c57174ef3150e9",
+    "semantic_hash": "c212fc39fa2b686ad8c57174ef3150e9"
+  },
+  "images/logos/aops_conseil.png": {
+    "mtime": 1764326490.5331063,
+    "seen": 1795685812.785767,
+    "ast_hash": "7633a1397e02baee1cadbfeaf76229ba",
+    "semantic_hash": "7633a1397e02baee1cadbfeaf76229ba"
+  },
+  "public/people/anna.jpg": {
+    "mtime": 1764340990.659679,
+    "seen": 1795685812.785768,
+    "ast_hash": "b4c2fdb4f5f37bf4716e02d438d380e3",
+    "semantic_hash": "b4c2fdb4f5f37bf4716e02d438d380e3"
+  },
+  "public/people/charlotte.jpg": {
+    "mtime": 1764340992.7136874,
+    "seen": 1795685812.7857687,
+    "ast_hash": "f125160038c4fabc5c388b8f5d5464cb",
+    "semantic_hash": "f125160038c4fabc5c388b8f5d5464cb"
+  },
+  "public/people/eliot.jpg": {
+    "mtime": 1764340994.4306946,
+    "seen": 1795685812.7857697,
+    "ast_hash": "c619e82b99b3fc3b4aac77371b17c648",
+    "semantic_hash": "c619e82b99b3fc3b4aac77371b17c648"
+  },
+  "public/people/florence.jpg": {
+    "mtime": 1764341176.6614134,
+    "seen": 1795685812.7857704,
+    "ast_hash": "2a997f9ea0ae2d8a1ae0673f3a559760",
+    "semantic_hash": "2a997f9ea0ae2d8a1ae0673f3a559760"
+  },
+  "public/people/fx.webp": {
+    "mtime": 1764341179.7954254,
+    "seen": 1795685812.7857716,
+    "ast_hash": "e631ff4318520642c185933d568f1065",
+    "semantic_hash": "e631ff4318520642c185933d568f1065"
+  },
+  "public/people/ivan.png": {
+    "mtime": 1764354806.2390223,
+    "seen": 1795685812.7857723,
+    "ast_hash": "454ad63fd738426d75bc93d4e52e52df",
+    "semantic_hash": "454ad63fd738426d75bc93d4e52e52df"
+  },
+  "public/people/jc.png": {
+    "mtime": 1764341174.989407,
+    "seen": 1795685812.785773,
+    "ast_hash": "6da81f19a55865a3376a29457de692b9",
+    "semantic_hash": "6da81f19a55865a3376a29457de692b9"
+  },
+  "public/people/josephine.jpg": {
+    "mtime": 1764341178.5044205,
+    "seen": 1795685812.785774,
+    "ast_hash": "bb07f1a3f7a2721df5078855ab530b39",
+    "semantic_hash": "bb07f1a3f7a2721df5078855ab530b39"
+  },
+  "public/people/jp.jpg": {
+    "mtime": 1764341182.0344338,
+    "seen": 1795685812.785775,
+    "ast_hash": "975e45da26b38cb5fd79c494676d2210",
+    "semantic_hash": "975e45da26b38cb5fd79c494676d2210"
+  },
+  "public/people/maxime.png": {
+    "mtime": 1764610832.3912811,
+    "seen": 1795685812.785776,
+    "ast_hash": "58cd26b869ee8495794c112a912d1c0a",
+    "semantic_hash": "58cd26b869ee8495794c112a912d1c0a"
+  },
+  "public/people/nathalie.png": {
+    "mtime": 1764341000.2937186,
+    "seen": 1795685812.7857766,
+    "ast_hash": "05f7c4edb842faf47362c1460ec703a5",
+    "semantic_hash": "05f7c4edb842faf47362c1460ec703a5"
+  },
+  "public/people/sebastien.png": {
+    "mtime": 1764341002.0257256,
+    "seen": 1795685812.7857776,
+    "ast_hash": "cafb2785eea67aa325584291510bf4d0",
+    "semantic_hash": "cafb2785eea67aa325584291510bf4d0"
+  },
+  "public/people/sylvain.png": {
+    "mtime": 1764341173.1524003,
+    "seen": 1795685812.7857795,
+    "ast_hash": "3467d6975c340fb72adfc7639ad332e0",
+    "semantic_hash": "3467d6975c340fb72adfc7639ad332e0"
+  },
+  "public/people/vincent.jpg": {
+    "mtime": 1764340989.1326728,
+    "seen": 1795685812.7857804,
+    "ast_hash": "b25829053c5b5c0f3fd4752a074dbbec",
+    "semantic_hash": "b25829053c5b5c0f3fd4752a074dbbec"
+  }
+}

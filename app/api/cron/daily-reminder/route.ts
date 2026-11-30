@@ -35,22 +35,13 @@ function buildEmailContent(params: {
   const link = `${process.env.NEXTAUTH_URL}/jour/${dayOfMonth}`;
 
   const subjectBase = `Calendrier Chocolat – Jour ${dayOfMonth}`;
-  const subject = isFriday
-    ? `${subjectBase} – Pense au pot commun du week-end 🎉`
-    : `${subjectBase} – Ta dose de chocolat t’attend 🍫`;
+  const subject = `${subjectBase} – Ta dose de chocolat t’attend 🍫`;
 
   const greeting = firstName ? `Bonjour ${firstName} 👋,` : "Bonjour 👋,";
 
   const intro = isFriday
-    ? `On arrive à la fin de la semaine, et le chocolat du week-end se prépare…`
-    : `Une nouvelle journée, un nouveau chocolat à offrir (ou à jouer avec un Joker 😈)…`;
-
-  const weekendExtra = isFriday
-    ? `<p style="margin:8px 0 0 0;">
-         🔔 <strong>Petit rappel :</strong> le week-end, c'est
-         <strong>chocolat en pot commun</strong> — n'oublie pas :) ! 🎉
-       </p>`
-    : "";
+    ? `On arrive à la fin de la semaine : n’oublie pas ton chocolat du jour 🍫`
+    : `Une nouvelle journée, un nouveau chocolat à offrir (avec peut-être un Joker 🎁)…`;
 
   const html = `
     <div style="font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#0f172a;line-height:1.6;">
@@ -63,7 +54,6 @@ function buildEmailContent(params: {
           Voir le jour ${dayOfMonth} du calendrier
         </a>
       </p>
-      ${weekendExtra}
       <p style="margin-top:16px;font-size:12px;color:#64748b;">
         (Astuce : tu peux garder ce mail pour retrouver le lien du jour facilement.)
       </p>

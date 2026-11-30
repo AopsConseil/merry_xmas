@@ -14,7 +14,11 @@ export const participants: Participant[] = [
     firstName: "Jean-Christophe",
     email: "jean-christophe.menguy@aops.fr",
   },
-  { id: "jp", firstName: "Jean-Paul", email: "jean-paul.verret@aops.fr" },
+  {
+    id: "mb",
+    firstName: "Mathilde",
+    email: "mathilde.bassini@aops.fr",
+  },
   {
     id: "fx",
     firstName: "François-Xavier",

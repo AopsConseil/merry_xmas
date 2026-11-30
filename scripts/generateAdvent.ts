@@ -6,7 +6,7 @@ import type { DailyAssignment } from "../lib/domain";
 import { participants } from "../lib/data"; // 👈 on importe SEULEMENT les participants
 import { generateMonthAssignmentsWithJokers } from "../lib/giftGenerator";
 
-const YEAR = 2025;
+const YEAR = 2026;
 const MONTH = 12; // décembre
 
 function main() {

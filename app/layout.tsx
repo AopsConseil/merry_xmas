@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Joyeux Noël - AOPS Conseil",
-  description: "Calendrier de l'avent AOPS Conseil 2025",
+  description: "Calendrier de l'avent AOPS Conseil 2026",
 };
 
 export default function RootLayout({

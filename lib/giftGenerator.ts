@@ -1,6 +1,9 @@
 // lib/giftGenerator.ts
 import type { Participant, DailyAssignment } from "./domain";
-import { assignJokersForAllWeeks } from "./jokerGenerator";
+import {
+  assignJokersForAllWeeks,
+  countMissingGentil,
+} from "./jokerGenerator";
 
 /**
  * Mélange un tableau (Fisher–Yates)
@@ -161,6 +164,40 @@ function generateDailyAssignmentsWithPreviousDay(
 }
 
 /**
+ * Dates du Joker Renne (Avent 2026) : vendredis (récupère les chocolats du
+ * samedi) et lundis (récupère ceux du dimanche). Une seule personne par date,
+ * et six personnes différentes.
+ */
+export const RENNE_DATES = [
+  "2026-12-04",
+  "2026-12-07",
+  "2026-12-11",
+  "2026-12-14",
+  "2026-12-18",
+  "2026-12-21",
+];
+
+/**
+ * Pose le Joker Renne : un donneur distinct par date de RENNE_DATES.
+ */
+function assignRennes(
+  assignments: DailyAssignment[],
+  random: () => number
+): DailyAssignment[] {
+  const updated = assignments.map((a) => ({ ...a }));
+  const givers = Array.from(new Set(updated.map((a) => a.giverId)));
+  shuffleInPlace(givers, random);
+
+  RENNE_DATES.forEach((date, i) => {
+    const giverId = givers[i % givers.length];
+    const slot = updated.find((a) => a.date === date && a.giverId === giverId);
+    if (slot) slot.joker = "RENNE";
+  });
+
+  return updated;
+}
+
+/**
  * Génère toutes les assignations pour un mois complet,
  * pour les jours de semaine uniquement (lun–ven) et du 1er au 24 inclus.
  *
@@ -173,7 +210,38 @@ export function generateMonthAssignmentsWithJokers(
   participants: Participant[],
   year: number,
   month: number, // 1–12 (12 = décembre)
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  maxFullAttempts = 500
+): DailyAssignment[] {
+  // Certains tirages de base rendent la couverture GENTILLESSE impossible :
+  // on régénère le calendrier complet jusqu'à obtenir un tirage parfait.
+  let best: DailyAssignment[] = [];
+  let bestMissing = Infinity;
+
+  for (let attempt = 1; attempt <= maxFullAttempts; attempt++) {
+    const candidate = generateOnce(participants, year, month, random);
+    const missing = countMissingGentil(candidate);
+    if (missing === 0) {
+      console.log(`✅ Tirage parfait trouvé (tirage complet n°${attempt}).`);
+      return candidate;
+    }
+    if (missing < bestMissing) {
+      best = candidate;
+      bestMissing = missing;
+    }
+  }
+
+  console.warn(
+    `⚠️ Aucun tirage parfait en ${maxFullAttempts} essais (manquants : ${bestMissing}).`
+  );
+  return best;
+}
+
+function generateOnce(
+  participants: Participant[],
+  year: number,
+  month: number,
+  random: () => number
 ): DailyAssignment[] {
   const result: DailyAssignment[] = [];
 
@@ -199,7 +267,7 @@ export function generateMonthAssignmentsWithJokers(
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(dayOfMonth).padStart(2, "0");
-      const dateStr = `${y}-${m}-${d}`; // ex: "2025-12-03"
+      const dateStr = `${y}-${m}-${d}`; // ex: "2026-12-03"
 
       const daily = generateDailyAssignmentsWithPreviousDay(
         dateStr,
@@ -219,5 +287,5 @@ export function generateMonthAssignmentsWithJokers(
   }
 
   // Ici on applique la logique des Jokers semaine par semaine + passes de couverture
-  return assignJokersForAllWeeks(result, random);
+  return assignJokersForAllWeeks(assignRennes(result, random), random);
 }

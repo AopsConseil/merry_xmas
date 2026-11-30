@@ -1,13 +1,16 @@
 // app/admin/jokers/page.tsx
 
 import Link from "next/link";
+import { cookies } from "next/headers";
 import Logo from "@/components/Common/Logo";
+import { ADMIN_COOKIE, isSessionValid } from "./auth";
+import { loginAction, logoutAction } from "./actions";
 
 import { dailyAssignments, participants } from "@/lib/data";
 import type { DailyAssignment, JokerType, Participant } from "@/lib/domain";
 import { jokerStyles } from "@/lib/types";
 
-const WEEK_JOKERS: JokerType[] = ["VOL", "PARTAGE", "GENTILLESSE", "MYSTERE"];
+const WEEK_JOKERS: JokerType[] = ["GENTILLESSE", "DEFI", "ELFE", "DJ"];
 
 /**
  * Récupère le prénom depuis la liste des participants
@@ -62,11 +65,11 @@ type JokerBuckets = Record<JokerType, DailyAssignment[]>;
 
 function makeEmptyBuckets(): JokerBuckets {
   return {
-    VOL: [],
-    PARTAGE: [],
     GENTILLESSE: [],
-    MYSTERE: [],
-    COMMUN: [],
+    RENNE: [],
+    DEFI: [],
+    ELFE: [],
+    DJ: [],
   };
 }
 
@@ -75,7 +78,48 @@ type PersonWeekStats = {
   asGiver: JokerBuckets;
 };
 
-export default function JokersAdminPage() {
+export default async function JokersAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const jar = await cookies();
+  if (!isSessionValid(jar.get(ADMIN_COOKIE)?.value)) {
+    const { error } = await searchParams;
+    return (
+      <main className="min-h-screen bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100 flex items-center justify-center px-4 py-10">
+        <form
+          action={loginAction}
+          className="w-full max-w-sm space-y-4 rounded-3xl bg-slate-900/80 border border-slate-800/80 p-6 shadow-lg"
+        >
+          <h1 className="text-lg font-semibold">Accès admin • Jokers 🔒</h1>
+          <input
+            type="password"
+            name="password"
+            required
+            autoFocus
+            autoComplete="current-password"
+            placeholder="Mot de passe"
+            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm outline-none focus:border-amber-400"
+          />
+          {error && (
+            <p className="text-sm text-rose-300">Mot de passe incorrect.</p>
+          )}
+          <button
+            type="submit"
+            className="w-full rounded-xl bg-amber-500 text-slate-950 font-medium py-2 text-sm hover:bg-amber-400 transition-colors"
+          >
+            Entrer
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  return <JokersAdminContent />;
+}
+
+function JokersAdminContent() {
   // 🔹 On lit directement la constante
   const weeks = groupByWeek(dailyAssignments);
 
@@ -97,6 +141,14 @@ export default function JokersAdminPage() {
             <span className="text-sm text-slate-300">
               Vue admin • Répartition des Jokers
             </span>
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="text-xs text-slate-400 hover:text-amber-300 underline"
+              >
+                Se déconnecter
+              </button>
+            </form>
           </div>
         </div>
 

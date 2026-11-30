@@ -1,15 +1,18 @@
 // app/page.tsx
 export const dynamic = "force-dynamic";
+import { getNow } from "@/lib/now";
 import Link from "next/link";
 import Logo from "@/components/Common/Logo";
 import { Snow } from "@/components/Common/Snow";
 import { ChristmasPlayer } from "@/components/Common/ChristmasPlayer";
 
 const adventDays = Array.from({ length: 24 }, (_, i) => i + 1);
+// Jours des Jokers Renne (vendredis et lundis, publics)
+const RENNE_DAYS = [4, 7, 11, 14, 18, 21];
 const weekdayLabels = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 function getWeekdayForDecemberDay(day: number): string {
-  const now = new Date();
+  const now = getNow();
   const year = now.getFullYear();
   const date = new Date(year, 11, day); // 11 = décembre (0-based)
   const jsDay = date.getDay(); // 0 = Dim, 6 = Sam
@@ -18,10 +21,8 @@ function getWeekdayForDecemberDay(day: number): string {
 }
 
 export default function HomePage() {
-  // Pour tester le déblocage : 3 décembre forcé
-  // const now = new Date(new Date().getFullYear(), 11, 3);
-
-  const now = new Date();
+  // Simulation possible via SIMULATE_DATE (voir lib/now.ts)
+  const now = getNow();
   const year = now.getFullYear();
   const isDecember = now.getMonth() === 11;
   const todayDate = now.getDate();
@@ -43,8 +44,7 @@ export default function HomePage() {
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
             Clique sur un jour pour découvrir à qui tu dois donner ton chocolat,
-            ou si tu as droit à un Joker PERE FOUETTARD, PARTAGE, GENTILLESSE ou
-            MYSTÈRE.
+            ou si tu as droit à un Joker GENTILLESSE, RENNE, DÉFI, ELFE ou DJ.
           </p>
           <p className="text-[0.75rem] text-slate-400">
             Les cases se débloquent jour par jour : les jours futurs restent
@@ -97,79 +97,99 @@ export default function HomePage() {
             {/* Grille des jours */}
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2 sm:gap-3">
               {adventDays.map((day) => {
+                const date = new Date(year, 11, day);
                 const weekday = getWeekdayForDecemberDay(day);
                 const isToday = isDecember && day === todayDate;
                 const isUnlocked = isDecember && day <= todayDate;
-                const date = new Date(year, 11, day);
-                const isWeekend = date.getDay() === 0 || date.getDay() === 6; // Dimanche ou samedi
+                const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+                const isRenne = RENNE_DAYS.includes(day);
+                // Alignement sur Lun–Dim : le 1er décembre est posé sur la bonne colonne
+                const style =
+                  day === 1
+                    ? { gridColumnStart: ((date.getDay() + 6) % 7) + 1 }
+                    : undefined;
 
-                const subtitle = isWeekend
-                  ? "Chocolat collectif 🎉"
-                  : isUnlocked
-                  ? "Surprises & Jokers"
-                  : "Bientôt 🎁";
+                const base =
+                  "relative rounded-2xl border p-2 sm:p-2.5 flex flex-col justify-between min-h-[80px] sm:min-h-[96px] transition-colors duration-150";
+
+                const content = (
+                  <>
+                    <div className="flex items-start justify-between">
+                      <span className="text-xs text-slate-400 md:hidden">
+                        {weekday}
+                      </span>
+                      <span className="ml-auto flex items-center gap-1">
+                        {isRenne && (
+                          <span title="Joker Renne ce jour-là" aria-label="Joker Renne">
+                            🦌
+                          </span>
+                        )}
+                        {isToday && (
+                          <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/60">
+                            Aujourd&apos;hui
+                          </span>
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="flex items-end justify-between">
+                      <span
+                        className={[
+                          "text-xl sm:text-2xl font-semibold",
+                          isWeekend ? "text-slate-500" : "text-amber-100",
+                        ].join(" ")}
+                      >
+                        {day}
+                      </span>
+                      <span className="text-sm" aria-hidden>
+                        {isWeekend ? "🎄" : isUnlocked ? "🎁" : "🔒"}
+                      </span>
+                    </div>
+                  </>
+                );
+
+                if (isWeekend) {
+                  return (
+                    <div
+                      key={day}
+                      style={style}
+                      aria-label={`${weekday} ${day} décembre : week-end`}
+                      className={`${base} border-slate-800/60 bg-slate-900/20 opacity-60`}
+                    >
+                      {content}
+                    </div>
+                  );
+                }
+
+                if (!isUnlocked) {
+                  return (
+                    <div
+                      key={day}
+                      style={style}
+                      aria-disabled="true"
+                      aria-label={`${weekday} ${day} décembre : verrouillé`}
+                      className={`${base} border-slate-800 bg-slate-900/40 opacity-50 cursor-not-allowed`}
+                    >
+                      {content}
+                    </div>
+                  );
+                }
 
                 return (
                   <Link
                     key={day}
-                    href={isUnlocked ? `/jour/${day}` : "#"}
-                    aria-disabled={!isUnlocked}
+                    href={`/jour/${day}`}
+                    style={style}
+                    aria-label={`${weekday} ${day} décembre : ouvrir`}
                     className={[
-                      "relative rounded-2xl border text-left p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden group transition-transform duration-150 min-h-[88px] sm:min-h-[104px]",
-                      isUnlocked
-                        ? isToday
-                          ? "border-amber-400/80 bg-amber-500/15 shadow-lg shadow-amber-500/30 scale-[1.02] cursor-pointer"
-                          : "border-slate-800 bg-slate-900/60 hover:border-amber-400/60 hover:bg-slate-900 cursor-pointer"
-                        : "border-slate-800 bg-slate-900/40 opacity-50 cursor-not-allowed",
+                      base,
+                      "cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400",
+                      isToday
+                        ? "border-amber-400/80 bg-amber-500/15 shadow-lg shadow-amber-500/30"
+                        : "border-slate-700 bg-slate-900/60 hover:border-amber-400/60 hover:bg-slate-900",
                     ].join(" ")}
                   >
-                    {/* Halo de fond */}
-                    <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <div className="absolute -top-8 -right-8 w-20 h-20 rounded-full bg-amber-500/10 blur-2xl" />
-                    </div>
-
-                    {/* Numéro du jour + weekday */}
-                    <div className="flex items-start justify-between">
-                      <span className="text-xs text-slate-400">{weekday}</span>
-                      {isToday && (
-                        <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/60">
-                          Aujourd&apos;hui
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Centre de la case */}
-                    <div className="flex flex-col items-start justify-center flex-1">
-                      <span className="text-xl sm:text-2xl font-semibold text-amber-100">
-                        {day}
-                      </span>
-                      <span className="text-amber-300 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:inline">
-                        Voir le détail →
-                      </span>
-                      <span className="mt-1 text-[0.7rem] sm:text-xs text-slate-400">
-                        {subtitle}
-                      </span>
-                    </div>
-
-                    {/* Bulle bas */}
-                    <div className="flex items-center whitespace-nowrap justify-between text-[0.65rem] sm:text-[0.7rem] text-slate-300">
-                      {isUnlocked ? (
-                        <span className="inline-flex items-center gap-1">
-                          <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          Disponible
-                        </span>
-                      ) : (
-                        <>
-                          <span className="inline-flex items-center gap-1">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-slate-500" />
-                            Verrouillé
-                          </span>
-                          <span className="text-slate-500 hidden sm:inline">
-                            Patience…
-                          </span>
-                        </>
-                      )}
-                    </div>
+                    {content}
                   </Link>
                 );
               })}
@@ -190,23 +210,20 @@ export default function HomePage() {
                 <li>
                   • Certains jours, un{" "}
                   <span className="font-medium">Joker</span> s&apos;active :
-                  PERE FOUETTARD, PARTAGE, GENTILLESSE ou MYSTÈRE.
+                  GENTILLESSE, RENNE, DÉFI, ELFE ou DJ.
                 </li>
                 <li>
                   • Le site affichera un message personnalisé :
                   <br />
                   <span className="text-amber-200 italic">
                     “Aujourd&apos;hui tu aurais dû donner un chocolat à Vincent,
-                    mais tu as un JOKER PERE FOUETTARD…😈”
+                    mais tu as un JOKER DÉFI…🎲”
                   </span>
                 </li>
                 <li>
-                  • Le samedi et le dimanche : journée Chocolat collectif.{" "}
-                  <span className="font-medium">
-                    Les chocolats doivent être déposés dans un pot commun le
-                    vendredi, à partager en équipe !
-                  </span>{" "}
-                  🎉
+                  • Chaque jour ouvré du 1er au 24 décembre, tu offres un
+                  chocolat à la personne désignée par le site. Le week-end, pas
+                  de case à jouer 🎄
                 </li>
               </ul>
             </div>
@@ -217,48 +234,48 @@ export default function HomePage() {
               </h3>
               <div className="space-y-1.5">
                 <div className="flex items-start gap-2">
-                  <span className="text-base">😈</span>
-                  <p>
-                    <span className="font-semibold text-rose-200">
-                      Joker PERE FOUETTARD
-                    </span>{" "}
-                    : tu gardes ton chocolat pour toi.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-base">🍫</span>
-                  <p>
-                    <span className="font-semibold text-amber-200">
-                      Joker PARTAGE
-                    </span>{" "}
-                    : vous mangez le chocolat ensemble.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
                   <span className="text-base">💌</span>
                   <p>
                     <span className="font-semibold text-emerald-200">
                       Joker GENTILLESSE
                     </span>{" "}
-                    : tu dois ajouter un petit mot gentil.
+                    : tu donnes ton chocolat avec un petit mot gentil.
                   </p>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-base">🕵️‍♀️</span>
+                  <span className="text-base">🦌</span>
                   <p>
-                    <span className="font-semibold text-indigo-200">
-                      Joker MYSTÈRE
+                    <span className="font-semibold text-rose-200">
+                      Joker RENNE
                     </span>{" "}
-                    : tu déposes le chocolat en cachette.
+                    : tu récupères tous les chocolats du week-end (samedi le vendredi, dimanche le lundi) et, à 14 h, tu fais le tour des bureaux pour les proposer à chacun (vendredi : ceux du samedi ; lundi : ceux du dimanche — les 4, 7, 11, 14, 18 et 21 déc.).
                   </p>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-base">🎉</span>
+                  <span className="text-base">🎲</span>
                   <p>
                     <span className="font-semibold text-amber-200">
-                      Chocolat collectif
+                      Joker DÉFI
                     </span>{" "}
-                    (week-end) : tout le monde ramène / se sert.
+                    : tu proposes un jeu au destinataire, chocolat en jeu : tu gagnes, tu le gardes ; tu perds, il est pour lui.
+                  </p>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-base">🧝</span>
+                  <p>
+                    <span className="font-semibold text-sky-200">
+                      Joker ELFE
+                    </span>{" "}
+                    : tu offres 20 minutes d’échange à la personne à qui tu devais ton chocolat, sur le sujet de son choix. Le chocolat est donné quand même.
+                  </p>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-base">🎶</span>
+                  <p>
+                    <span className="font-semibold text-indigo-200">
+                      Joker DJ
+                    </span>{" "}
+                    : tu choisis un titre de Noël à ajouter à la playlist du site, et tu donnes ton chocolat comme d’habitude.
                   </p>
                 </div>
               </div>

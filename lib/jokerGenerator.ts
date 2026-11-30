@@ -1,8 +1,9 @@
 // lib/jokerGenerator.ts
 import type { DailyAssignment, JokerType } from "./domain";
 
-// Jokers hebdo (on exclut "COMMUN" qui sert pour le collectif / week-end)
-const WEEK_JOKERS: JokerType[] = ["VOL", "PARTAGE", "GENTILLESSE", "MYSTERE"];
+// Jokers hebdo aléatoires (on exclut "RENNE", attribué à des dates fixes :
+// vendredis et lundis 4, 7, 11, 14, 18 et 21 décembre)
+const WEEK_JOKERS: JokerType[] = ["GENTILLESSE", "DEFI", "ELFE", "DJ"];
 const GENTILLESSE: JokerType = "GENTILLESSE";
 
 // valeur par défaut (si aucune règle spéciale)
@@ -42,22 +43,22 @@ function isWeekday(dateStr: string): boolean {
 }
 
 /**
- * Règles spéciales de capacité hebdo par type :
+ * Règles spéciales de capacité hebdo par type (Jokers aléatoires) — Avent 2026 :
  *
- * - Semaine du 1→5 déc 2025 (lundi 2025-12-01) : 5 par type
- * - Semaine du 8→12 déc 2025 (lundi 2025-12-08) : 5 par type
- * - Semaine du 15→19 déc 2025 (lundi 2025-12-15) : 5 par type
- * - Semaine du 22→24 déc 2025 (lundi 2025-12-22) : 2 par type
+ * - Semaine du 1→4 déc 2026 (lundi 2026-11-30) : 5 par type
+ * - Semaine du 7→11 déc 2026 (lundi 2026-12-07) : 5 par type
+ * - Semaine du 14→18 déc 2026 (lundi 2026-12-14) : 5 par type
+ * - Semaine du 21→24 déc 2026 (lundi 2026-12-21) : 3 par type
  * - Sinon : 4 par type
  */
 function getMaxPerTypeForWeek(weekKey: string): number {
   switch (weekKey) {
-    case "2025-12-01":
-    case "2025-12-08":
-    case "2025-12-15":
+    case "2026-11-30":
+    case "2026-12-07":
+    case "2026-12-14":
       return 5;
-    case "2025-12-22":
-      return 2;
+    case "2026-12-21":
+      return 3;
     default:
       return DEFAULT_MAX_PER_TYPE;
   }
@@ -73,11 +74,11 @@ type WeekState = {
 
 function makeEmptyUsage(): Record<JokerType, number> {
   return {
-    VOL: 0,
-    PARTAGE: 0,
     GENTILLESSE: 0,
-    MYSTERE: 0,
-    COMMUN: 0,
+    RENNE: 0,
+    DEFI: 0,
+    ELFE: 0,
+    DJ: 0,
   };
 }
 
@@ -428,6 +429,14 @@ function computeGentilMissing(
   return result;
 }
 
+/**
+ * Nombre de personnes qui n'ont jamais reçu GENTILLESSE.
+ */
+export function countMissingGentil(allAssignments: DailyAssignment[]): number {
+  return Object.values(computeGentilMissing(allAssignments)).filter((v) => v)
+    .length;
+}
+
 function checkGentilCoverage(allAssignments: DailyAssignment[]): void {
   const missing = computeGentilMissing(allAssignments);
   const missingIds = Object.entries(missing)
@@ -464,6 +473,7 @@ function tryGiveGentilToReceiver(
   assignments.forEach((a, index) => {
     if (!isWeekday(a.date)) return;
     if (a.receiverId !== personId) return;
+    if (a.joker === "RENNE") return; // le Renne est fixe, on n'y touche pas
     candidateIndices.push(index);
   });
 
