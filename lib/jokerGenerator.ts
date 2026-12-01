@@ -139,7 +139,8 @@ function buildWeekStates(
  */
 export function assignWeeklyJokers(
   weekAssignments: DailyAssignment[],
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  frozenDates?: ReadonlySet<string>
 ): DailyAssignment[] {
   const updated = weekAssignments.map((a) => ({ ...a }));
 
@@ -172,7 +173,7 @@ export function assignWeeklyJokers(
   // Slots libres par receveur
   const freeSlotsPerReceiver = new Map<string, number[]>();
   updated.forEach((a, index) => {
-    if (a.joker) return;
+    if (a.joker || frozenDates?.has(a.date)) return;
     const list = freeSlotsPerReceiver.get(a.receiverId) ?? [];
     list.push(index);
     freeSlotsPerReceiver.set(a.receiverId, list);
@@ -247,7 +248,7 @@ export function assignWeeklyJokers(
       const candidateIndices: number[] = [];
 
       updated.forEach((a, index) => {
-        if (a.joker) return;
+        if (a.joker || frozenDates?.has(a.date)) return;
 
         const rSet = receiverHasType.get(a.receiverId) ?? new Set<JokerType>();
         if (rSet.has(jokerType)) return;
@@ -288,7 +289,8 @@ export function assignWeeklyJokers(
  */
 function ensureMonthlyCoverage(
   allAssignments: DailyAssignment[],
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  frozenDates?: ReadonlySet<string>
 ): DailyAssignment[] {
   const updated = allAssignments.map((a) => ({ ...a }));
 
@@ -356,7 +358,12 @@ function ensureMonthlyCoverage(
   for (const id of missing) {
     const candidateIndices: number[] = [];
     updated.forEach((a, index) => {
-      if (a.receiverId === id && !a.joker && isWeekday(a.date)) {
+      if (
+        a.receiverId === id &&
+        !a.joker &&
+        isWeekday(a.date) &&
+        !frozenDates?.has(a.date)
+      ) {
         candidateIndices.push(index);
       }
     });
@@ -466,7 +473,8 @@ function tryGiveGentilToReceiver(
   assignments: DailyAssignment[],
   weekStates: Map<string, WeekState>,
   personId: string,
-  random: () => number
+  random: () => number,
+  frozenDates?: ReadonlySet<string>
 ): boolean {
   const candidateIndices: number[] = [];
 
@@ -474,6 +482,7 @@ function tryGiveGentilToReceiver(
     if (!isWeekday(a.date)) return;
     if (a.receiverId !== personId) return;
     if (a.joker === "RENNE") return; // le Renne est fixe, on n'y touche pas
+    if (frozenDates?.has(a.date)) return; // jour figé : on n'y touche pas
     candidateIndices.push(index);
   });
 
@@ -543,7 +552,8 @@ function tryGiveGentilToReceiver(
  */
 function ensureEveryoneGetsGentil(
   allAssignments: DailyAssignment[],
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  frozenDates?: ReadonlySet<string>
 ): DailyAssignment[] {
   const updated = allAssignments.map((a) => ({ ...a }));
   const weekStates = buildWeekStates(updated);
@@ -562,7 +572,13 @@ function ensureEveryoneGetsGentil(
 
     let fixedSomething = false;
     for (const pid of missingIds) {
-      const ok = tryGiveGentilToReceiver(updated, weekStates, pid, random);
+      const ok = tryGiveGentilToReceiver(
+        updated,
+        weekStates,
+        pid,
+        random,
+        frozenDates
+      );
       if (ok) fixedSomething = true;
     }
 
@@ -578,7 +594,8 @@ function ensureEveryoneGetsGentil(
  */
 function baseAssignJokersForAllWeeks(
   allAssignments: DailyAssignment[],
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  frozenDates?: ReadonlySet<string>
 ): DailyAssignment[] {
   const weekdayAssignments: DailyAssignment[] = [];
   const weekendAssignments: DailyAssignment[] = [];
@@ -603,11 +620,15 @@ function baseAssignJokersForAllWeeks(
   const weekdayWithJokers: DailyAssignment[] = [];
 
   for (const [, weekList] of byWeek.entries()) {
-    const withJokers = assignWeeklyJokers(weekList, random);
+    const withJokers = assignWeeklyJokers(weekList, random, frozenDates);
     weekdayWithJokers.push(...withJokers);
   }
 
-  const weekdayCovered = ensureMonthlyCoverage(weekdayWithJokers, random);
+  const weekdayCovered = ensureMonthlyCoverage(
+    weekdayWithJokers,
+    random,
+    frozenDates
+  );
 
   const result: DailyAssignment[] = [...weekdayCovered, ...weekendAssignments];
   result.sort((a, b) => a.date.localeCompare(b.date));
@@ -623,7 +644,8 @@ function baseAssignJokersForAllWeeks(
  */
 export function assignJokersForAllWeeks(
   allAssignments: DailyAssignment[],
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  frozenDates?: ReadonlySet<string>
 ): DailyAssignment[] {
   const maxAttempts = 40;
 
@@ -631,8 +653,12 @@ export function assignJokersForAllWeeks(
   let bestMissingCount = Infinity;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const base = baseAssignJokersForAllWeeks(allAssignments, random);
-    const improved = ensureEveryoneGetsGentil(base, random);
+    const base = baseAssignJokersForAllWeeks(
+      allAssignments,
+      random,
+      frozenDates
+    );
+    const improved = ensureEveryoneGetsGentil(base, random, frozenDates);
 
     const missing = computeGentilMissing(improved);
     const missingCount = Object.values(missing).filter((v) => v).length;
@@ -660,7 +686,11 @@ export function assignJokersForAllWeeks(
     return best;
   }
 
-  const fallback = baseAssignJokersForAllWeeks(allAssignments, random);
+  const fallback = baseAssignJokersForAllWeeks(
+      allAssignments,
+      random,
+      frozenDates
+    );
   checkGentilCoverage(fallback);
   return fallback;
 }

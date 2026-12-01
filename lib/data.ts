@@ -35,6 +35,7 @@ export const participants: Participant[] = [
   { id: "sebastien", firstName: "Sébastien", email: "sebastien.nouet@aops.fr" },
   { id: "eliot", firstName: "Eliot", email: "eliot.burgun@aops.fr" },
   { id: "sylvain", firstName: "Sylvain", email: "sylvain.rousseau@aops.fr" },
+  { id: "benjamin", firstName: "Benjamin", email: "benjamin.redt@aops.fr" },
 ];
 
 // // Seed fixe (tu peux le mettre en dur, ou venir d'une env var)

@@ -182,13 +182,23 @@ export const RENNE_DATES = [
  */
 function assignRennes(
   assignments: DailyAssignment[],
-  random: () => number
+  random: () => number,
+  frozenDates?: ReadonlySet<string>
 ): DailyAssignment[] {
   const updated = assignments.map((a) => ({ ...a }));
-  const givers = Array.from(new Set(updated.map((a) => a.giverId)));
+  // Rennes déjà posés sur des jours figés : on ne les touche pas et on évite
+  // de reprendre les mêmes personnes.
+  const alreadyRenne = new Set(
+    updated
+      .filter((a) => a.joker === "RENNE" && frozenDates?.has(a.date))
+      .map((a) => a.giverId)
+  );
+  const givers = Array.from(new Set(updated.map((a) => a.giverId))).filter(
+    (g) => !alreadyRenne.has(g)
+  );
   shuffleInPlace(givers, random);
 
-  RENNE_DATES.forEach((date, i) => {
+  RENNE_DATES.filter((d) => !frozenDates?.has(d)).forEach((date, i) => {
     const giverId = givers[i % givers.length];
     const slot = updated.find((a) => a.date === date && a.giverId === giverId);
     if (slot) slot.joker = "RENNE";
@@ -205,13 +215,18 @@ function assignRennes(
  * - chaque jour est un dérangement
  * - on évite qu'un même donneur ait le même receveur que la veille
  * - puis on applique assignJokersForAllWeeks pour les règles de Jokers
+ *
+ * `frozen` : assignations déjà distribuées (jours passés) à conserver telles
+ * quelles. Elles comptent pour les contraintes (veille, quotas de Jokers,
+ * couverture) mais ne sont jamais modifiées ; seuls les autres jours sont tirés.
  */
 export function generateMonthAssignmentsWithJokers(
   participants: Participant[],
   year: number,
   month: number, // 1–12 (12 = décembre)
   random: () => number = Math.random,
-  maxFullAttempts = 500
+  maxFullAttempts = 500,
+  frozen: DailyAssignment[] = []
 ): DailyAssignment[] {
   // Certains tirages de base rendent la couverture GENTILLESSE impossible :
   // on régénère le calendrier complet jusqu'à obtenir un tirage parfait.
@@ -219,7 +234,13 @@ export function generateMonthAssignmentsWithJokers(
   let bestMissing = Infinity;
 
   for (let attempt = 1; attempt <= maxFullAttempts; attempt++) {
-    const candidate = generateOnce(participants, year, month, random);
+    const candidate = generateOnce(
+      participants,
+      year,
+      month,
+      random,
+      frozen
+    );
     const missing = countMissingGentil(candidate);
     if (missing === 0) {
       console.log(`✅ Tirage parfait trouvé (tirage complet n°${attempt}).`);
@@ -241,9 +262,17 @@ function generateOnce(
   participants: Participant[],
   year: number,
   month: number,
-  random: () => number
+  random: () => number,
+  frozen: DailyAssignment[] = []
 ): DailyAssignment[] {
   const result: DailyAssignment[] = [];
+  const frozenByDate = new Map<string, DailyAssignment[]>();
+  for (const a of frozen) {
+    const list = frozenByDate.get(a.date) ?? [];
+    list.push({ ...a });
+    frozenByDate.set(a.date, list);
+  }
+  const frozenDates: ReadonlySet<string> = new Set(frozenByDate.keys());
 
   const jsMonth = month - 1; // JS: 0-11
   const date = new Date(year, jsMonth, 1);
@@ -269,12 +298,14 @@ function generateOnce(
       const d = String(dayOfMonth).padStart(2, "0");
       const dateStr = `${y}-${m}-${d}`; // ex: "2026-12-03"
 
-      const daily = generateDailyAssignmentsWithPreviousDay(
-        dateStr,
-        participants,
-        previousWorkingDayAssignments,
-        random
-      );
+      const daily: DailyAssignment[] =
+        frozenByDate.get(dateStr) ??
+        generateDailyAssignmentsWithPreviousDay(
+          dateStr,
+          participants,
+          previousWorkingDayAssignments,
+          random
+        );
 
       result.push(...daily);
 
@@ -287,5 +318,9 @@ function generateOnce(
   }
 
   // Ici on applique la logique des Jokers semaine par semaine + passes de couverture
-  return assignJokersForAllWeeks(assignRennes(result, random), random);
+  return assignJokersForAllWeeks(
+    assignRennes(result, random, frozenDates),
+    random,
+    frozenDates
+  );
 }
