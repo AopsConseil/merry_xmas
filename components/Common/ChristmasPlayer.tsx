@@ -30,7 +30,11 @@ const tracks: Track[] = [
   { src: "/rockin_around.mp3", title: "Rockin' Around the Christmas Tree" },
   { src: "/Bobby Helms Jingle Bell Rock.mp3", title: "Jingle Bell Rock" },
   { src: "/douce_nuit.mp3", title: "Douce nuit" },
-  { src: "/grandma.mp3", title: "Grandma Got Run Over by a Reindeer" },
+  {
+    src: "/grandma.mp3",
+    title: "Grandma Got Run Over by a Reindeer",
+    dj: "Vincent",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
@@ -199,7 +203,9 @@ export function ChristmasPlayer() {
     }
     navigator.mediaSession.metadata = new MediaMetadata({
       title: currentTrack.title,
-      artist: currentTrack.dj ? `Joker DJ : ${currentTrack.dj}` : "Ambiance Noël",
+      artist: currentTrack.dj
+        ? `Joker DJ : ${currentTrack.dj}`
+        : "Ambiance Noël",
       album: "AOPS Merry Christmas",
     });
     navigator.mediaSession.setActionHandler("play", () => setIsPlaying(true));
