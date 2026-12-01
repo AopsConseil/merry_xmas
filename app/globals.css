@@ -49,3 +49,50 @@ body {
     opacity: 0;
   }
 }
+
+/* Curseurs du lecteur de musique (progression / volume) */
+.player-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    #fbbf24 var(--fill, 0%),
+    rgba(148, 163, 184, 0.25) var(--fill, 0%)
+  );
+}
+.player-range:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.player-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+  transition: transform 0.15s;
+}
+.player-range:hover::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+.player-range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+}
+.player-range:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 4px;
+}
+
+@keyframes eq-bounce {
+  from { transform: scaleY(0.2); }
+  to { transform: scaleY(1); }
+}

@@ -1,116 +1,356 @@
 // components/Common/ChristmasPlayer.tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Track = {
   src: string;
   title: string;
+  /** Prénom du participant qui a choisi ce titre via le Joker DJ (optionnel). */
+  dj?: string;
 };
 
+// Titres déduits des noms de fichiers.
+// Pour attribuer un titre à un Joker DJ : ajouter `dj: "Prénom"` à la piste.
 const tracks: Track[] = [
-  { src: "/happy_xmas.mp3", title: "Christmas vibes #1" },
-  { src: "/all_i_want.mp3", title: "Christmas vibes #2" },
-  { src: "/jingle_bells.mp3", title: "Christmas vibes #3" },
-  { src: "/last_christmas.mp3", title: "Christmas vibes #4" },
-  { src: "/vive_le_vent.mp3", title: "Christmas vibes #5" },
-  { src: "/petit_papa_noel.mp3", title: "Christmas vibes #6" },
-  { src: "/wish_merry_xmas.mp3", title: "Christmas vibes #7" },
-  { src: "/wonderful_time.mp3", title: "Christmas vibes #8" },
-  { src: "/the_christmas_song.mp3", title: "Christmas vibes #9" },
-  { src: "/look_a_lot_like_christmas.mp3", title: "Christmas vibes #10" },
-  { src: "/let_it_snow.mp3", title: "Christmas vibes #11" },
-  { src: "/rockin_around.mp3", title: "Christmas vibes #12" },
+  { src: "/happy_xmas.mp3", title: "Happy Xmas" },
+  { src: "/all_i_want.mp3", title: "All I Want for Christmas" },
+  { src: "/jingle_bells.mp3", title: "Jingle Bells" },
+  { src: "/last_christmas.mp3", title: "Last Christmas" },
+  { src: "/vive_le_vent.mp3", title: "Vive le vent" },
+  { src: "/petit_papa_noel.mp3", title: "Petit Papa Noël" },
+  { src: "/wish_merry_xmas.mp3", title: "Wish You a Merry Xmas" },
+  { src: "/wonderful_time.mp3", title: "Wonderful Christmastime" },
+  { src: "/the_christmas_song.mp3", title: "The Christmas Song" },
+  {
+    src: "/look_a_lot_like_christmas.mp3",
+    title: "It's Beginning to Look a Lot Like Christmas",
+  },
+  { src: "/let_it_snow.mp3", title: "Let It Snow" },
+  { src: "/rockin_around.mp3", title: "Rockin' Around the Christmas Tree" },
+  { src: "/Bobby Helms Jingle Bell Rock.mp3", title: "Jingle Bell Rock" },
+  { src: "/douce_nuit.mp3", title: "Douce nuit" },
+  { src: "/grandma.mp3", title: "Grandma Got Run Over by a Reindeer" },
 ];
 
-function getRandomIndex(exclude?: number): number {
-  if (tracks.length === 1) return 0;
-  let idx = Math.floor(Math.random() * tracks.length);
-  if (exclude !== undefined) {
-    while (idx === exclude) {
-      idx = Math.floor(Math.random() * tracks.length);
-    }
+/** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
+function shuffled(exclude?: number): number[] {
+  const order = tracks.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
   }
-  return idx;
+  // Évite de rejouer tout de suite le dernier morceau écouté
+  if (exclude !== undefined && order[0] === exclude && order.length > 1) {
+    [order[0], order[1]] = [order[1], order[0]];
+  }
+  return order;
+}
+
+function formatTime(s: number): string {
+  if (!Number.isFinite(s) || s < 0) return "0:00";
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, "0")}`;
+}
+
+/* Icônes SVG inline (pas de dépendance, rendu net partout) */
+const iconProps = {
+  viewBox: "0 0 24 24",
+  fill: "currentColor",
+  "aria-hidden": true,
+} as const;
+
+const PlayIcon = ({ className }: { className?: string }) => (
+  <svg {...iconProps} className={className}>
+    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z" />
+  </svg>
+);
+const PauseIcon = ({ className }: { className?: string }) => (
+  <svg {...iconProps} className={className}>
+    <rect x="6" y="4.5" width="4.5" height="15" rx="1.2" />
+    <rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2" />
+  </svg>
+);
+const NextIcon = ({ className }: { className?: string }) => (
+  <svg {...iconProps} className={className}>
+    <path d="M5 5.9v12.2a1 1 0 0 0 1.55.83l8.6-6.1a1 1 0 0 0 0-1.66l-8.6-6.1A1 1 0 0 0 5 5.9Z" />
+    <rect x="17" y="5" width="2.6" height="14" rx="1.1" />
+  </svg>
+);
+const PrevIcon = ({ className }: { className?: string }) => (
+  <svg {...iconProps} className={className}>
+    <path d="M19 5.9v12.2a1 1 0 0 1-1.55.83l-8.6-6.1a1 1 0 0 1 0-1.66l8.6-6.1A1 1 0 0 1 19 5.9Z" />
+    <rect x="4.4" y="5" width="2.6" height="14" rx="1.1" />
+  </svg>
+);
+const VolumeIcon = ({
+  className,
+  muted,
+}: {
+  className?: string;
+  muted: boolean;
+}) => (
+  <svg {...iconProps} className={className}>
+    <path d="M4 9.5v5a1 1 0 0 0 1 1h2.6l3.9 3.3a.8.8 0 0 0 1.3-.6V5.8a.8.8 0 0 0-1.3-.6L7.6 8.5H5a1 1 0 0 0-1 1Z" />
+    {muted ? (
+      <path
+        d="m16.5 9.5 5 5m0-5-5 5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        fill="none"
+      />
+    ) : (
+      <path
+        d="M16.2 9a4 4 0 0 1 0 6m2.3-8.3a7.4 7.4 0 0 1 0 10.6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        fill="none"
+      />
+    )}
+  </svg>
+);
+
+/** Petit égaliseur animé, figé en pause. */
+function Equalizer({ active }: { active: boolean }) {
+  return (
+    <span className="flex h-4 items-end gap-0.5" aria-hidden>
+      {[0, 1, 2, 3].map((i) => (
+        <span
+          key={i}
+          className="h-full w-0.75 origin-bottom rounded-full bg-amber-400"
+          style={{
+            transform: active ? undefined : "scaleY(0.25)",
+            animation: active
+              ? `eq-bounce ${0.7 + i * 0.13}s ease-in-out ${i * 0.1}s infinite alternate`
+              : undefined,
+          }}
+        />
+      ))}
+    </span>
+  );
 }
 
 export function ChristmasPlayer() {
-  // ⚠️ initial state déterministe pour éviter les erreurs d’hydratation
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // État initial déterministe (hydratation) : l'ordre aléatoire est créé côté client
+  const [queue, setQueue] = useState<number[]>([0]);
+  const [position, setPosition] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(0.8);
+  const [muted, setMuted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Choix aléatoire initial côté client uniquement
+  const currentTrack = tracks[queue[position] ?? 0];
+
   useEffect(() => {
-    setCurrentIndex(getRandomIndex());
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- aléatoire uniquement côté client (hydratation)
+    setQueue(shuffled());
   }, []);
 
+  // Lecture / pause (réagit aussi au changement de piste)
   useEffect(() => {
-    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
     if (isPlaying) {
-      audioRef.current.play().catch(() => {
-        // Autoplay peut être bloqué, l'utilisateur devra cliquer sur Play
+      audio.play().catch(() => {
+        // Lecture bloquée par le navigateur : l'utilisateur devra cliquer sur Play
       });
     } else {
-      audioRef.current.pause();
+      audio.pause();
     }
-  }, [isPlaying, currentIndex]);
+  }, [isPlaying, position, queue]);
 
-  const handleEnded = () => {
-    setCurrentIndex((prev) => getRandomIndex(prev));
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = volume;
+      audioRef.current.muted = muted;
+    }
+  }, [volume, muted]);
+
+  const next = useCallback(() => {
+    if (position + 1 < queue.length) {
+      setPosition(position + 1);
+    } else {
+      setQueue(shuffled(queue[queue.length - 1]));
+      setPosition(0);
+    }
+  }, [position, queue]);
+
+  const prev = useCallback(() => {
+    const audio = audioRef.current;
+    // Comme les lecteurs classiques : >3 s → on recommence le morceau
+    if ((audio && audio.currentTime > 3) || position === 0) {
+      if (audio) audio.currentTime = 0;
+      return;
+    }
+    setPosition(position - 1);
+  }, [position]);
+
+  const togglePlay = useCallback(() => setIsPlaying((p) => !p), []);
+
+  // Touches multimédia du système / écran verrouillé
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentTrack.title,
+      artist: currentTrack.dj ? `Joker DJ : ${currentTrack.dj}` : "Ambiance Noël",
+      album: "AOPS Merry Christmas",
+    });
+    navigator.mediaSession.setActionHandler("play", () => setIsPlaying(true));
+    navigator.mediaSession.setActionHandler("pause", () => setIsPlaying(false));
+    navigator.mediaSession.setActionHandler("nexttrack", next);
+    navigator.mediaSession.setActionHandler("previoustrack", prev);
+  }, [currentTrack, next, prev]);
+
+  const seek = (value: number) => {
+    if (audioRef.current) audioRef.current.currentTime = value;
+    setCurrentTime(value);
   };
 
-  const togglePlay = () => {
-    setIsPlaying((prev) => !prev);
-  };
-
-  const playRandom = () => {
-    setCurrentIndex((prev) => getRandomIndex(prev));
-    setIsPlaying(true);
-  };
-
-  const currentTrack = tracks[currentIndex];
+  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const volumePct = (muted ? 0 : volume) * 100;
 
   return (
-    <div className="inline-flex items-center gap-4 rounded-2xl border border-amber-500/40 bg-slate-900/80 px-4 py-2 text-xs text-slate-200 shadow-lg shadow-amber-500/20">
-      {/* Bouton Play/Pause */}
-      <button
-        type="button"
-        onClick={togglePlay}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
-        aria-label={isPlaying ? "Mettre en pause" : "Lire la musique"}
-      >
-        {isPlaying ? "⏸" : "▶️"}
-      </button>
+    <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-slate-900/90 via-slate-900/80 to-slate-950/90 p-4 text-left shadow-2xl shadow-amber-500/10 backdrop-blur-xl">
+      {/* Halo décoratif */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-amber-500/20 blur-3xl transition-opacity duration-700 ${
+          isPlaying ? "opacity-100" : "opacity-40"
+        }`}
+      />
 
-      {/* Infos piste */}
-      <div className="flex flex-col min-w-0">
-        <span className="flex items-center gap-1 text-[0.75rem] uppercase tracking-[0.18em] text-amber-200">
-          <span role="img" aria-label="note">
-            🎶
-          </span>
-          Ambiance Noël
-        </span>
-        <span className="text-[0.7rem] text-slate-400 truncate">
-          {currentTrack.title}
-        </span>
+      <div className="relative flex items-center gap-4">
+        {/* Pochette */}
+        <div
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-red-600 to-amber-500 text-2xl shadow-lg shadow-red-900/40 ${
+            isPlaying ? "animate-pulse" : ""
+          }`}
+          aria-hidden
+        >
+          🎄
+        </div>
+
+        {/* Infos piste */}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-amber-300/90">
+            <Equalizer active={isPlaying} />
+            Ambiance Noël
+          </div>
+          <p
+            className="mt-0.5 truncate text-sm font-semibold text-slate-50"
+            title={currentTrack.title}
+          >
+            {currentTrack.title}
+          </p>
+          {currentTrack.dj && (
+            <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2 py-0.5 text-[0.65rem] font-medium text-indigo-200">
+              <span aria-hidden>🎶</span>
+              <span className="truncate">Joker DJ · {currentTrack.dj}</span>
+            </p>
+          )}
+        </div>
+
+        {/* Contrôles */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={prev}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-400"
+            aria-label="Morceau précédent"
+          >
+            <PrevIcon className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={togglePlay}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 transition hover:scale-105 hover:bg-amber-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            aria-label={isPlaying ? "Mettre en pause" : "Lire la musique"}
+          >
+            {isPlaying ? (
+              <PauseIcon className="h-5 w-5" />
+            ) : (
+              <PlayIcon className="h-5 w-5 translate-x-px" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-400"
+            aria-label="Morceau suivant"
+          >
+            <NextIcon className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Bouton piste aléatoire */}
-      <button
-        type="button"
-        onClick={playRandom}
-        className="flex items-center gap-1 rounded-full border border-slate-600 px-3 py-1 text-[0.7rem] text-slate-200 hover:border-amber-400 hover:text-amber-200 transition-colors"
-        aria-label="Changer de chanson aléatoirement"
-      >
-        ⏭<span className="hidden sm:inline">Chanson aléatoire</span>
-      </button>
+      {/* Progression */}
+      <div className="relative mt-4 flex items-center gap-3 text-[0.65rem] tabular-nums text-slate-400">
+        <span className="w-8 text-right">{formatTime(currentTime)}</span>
+        <input
+          type="range"
+          min={0}
+          max={duration || 0}
+          step={0.1}
+          value={currentTime}
+          onChange={(e) => seek(Number(e.target.value))}
+          disabled={!duration}
+          aria-label="Position dans le morceau"
+          className="player-range flex-1"
+          style={{ ["--fill" as string]: `${progress}%` }}
+        />
+        <span className="w-8">{formatTime(duration)}</span>
+      </div>
+
+      {/* Volume */}
+      <div className="relative mt-2 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setMuted((m) => !m)}
+          className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:text-amber-300"
+          aria-label={
+            muted || volume === 0 ? "Réactiver le son" : "Couper le son"
+          }
+        >
+          <VolumeIcon className="h-4 w-4" muted={muted || volume === 0} />
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={muted ? 0 : volume}
+          onChange={(e) => {
+            setVolume(Number(e.target.value));
+            setMuted(false);
+          }}
+          aria-label="Volume"
+          className="player-range w-24"
+          style={{ ["--fill" as string]: `${volumePct}%` }}
+        />
+      </div>
 
       <audio
         ref={audioRef}
         src={currentTrack.src}
-        onEnded={handleEnded}
-        loop={false}
+        preload="metadata"
+        onEnded={next}
+        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => {
+          setDuration(e.currentTarget.duration);
+          setCurrentTime(0);
+        }}
+        onPlay={() => setIsPlaying(true)}
+        onPause={(e) => {
+          // L'élément se met aussi en pause en fin de piste : on ignore ce cas
+          if (!e.currentTarget.ended) setIsPlaying(false);
+        }}
       />
     </div>
   );
