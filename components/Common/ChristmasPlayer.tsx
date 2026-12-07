@@ -35,6 +35,11 @@ const tracks: Track[] = [
     title: "Grandma Got Run Over by a Reindeer",
     dj: "Vincent",
   },
+  {
+    src: "/snowman.mp3",
+    title: "Snowman",
+    dj: "Nathalie",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
