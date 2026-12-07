@@ -13,23 +13,6 @@ type Track = {
 // Titres déduits des noms de fichiers.
 // Pour attribuer un titre à un Joker DJ : ajouter `dj: "Prénom"` à la piste.
 const tracks: Track[] = [
-  { src: "/happy_xmas.mp3", title: "Happy Xmas" },
-  { src: "/all_i_want.mp3", title: "All I Want for Christmas" },
-  { src: "/jingle_bells.mp3", title: "Jingle Bells" },
-  { src: "/last_christmas.mp3", title: "Last Christmas" },
-  { src: "/vive_le_vent.mp3", title: "Vive le vent" },
-  { src: "/petit_papa_noel.mp3", title: "Petit Papa Noël" },
-  { src: "/wish_merry_xmas.mp3", title: "Wish You a Merry Xmas" },
-  { src: "/wonderful_time.mp3", title: "Wonderful Christmastime" },
-  { src: "/the_christmas_song.mp3", title: "The Christmas Song" },
-  {
-    src: "/look_a_lot_like_christmas.mp3",
-    title: "It's Beginning to Look a Lot Like Christmas",
-  },
-  { src: "/let_it_snow.mp3", title: "Let It Snow" },
-  { src: "/rockin_around.mp3", title: "Rockin' Around the Christmas Tree" },
-  { src: "/Bobby Helms Jingle Bell Rock.mp3", title: "Jingle Bell Rock" },
-  { src: "/douce_nuit.mp3", title: "Douce nuit" },
   {
     src: "/grandma.mp3",
     title: "Grandma Got Run Over by a Reindeer",
