@@ -23,6 +23,11 @@ const tracks: Track[] = [
     title: "Snowman",
     dj: "Nathalie",
   },
+  {
+    src: "/last_christmas.mp3",
+    title: "Last Christmas",
+    dj: "Florence",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
