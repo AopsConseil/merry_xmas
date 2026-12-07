@@ -28,6 +28,11 @@ const tracks: Track[] = [
     title: "Last Christmas",
     dj: "Florence",
   },
+  {
+    src: "/la_fille_du_pere_noel.mp3",
+    title: "La fille du père Noël",
+    dj: "Florence",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
