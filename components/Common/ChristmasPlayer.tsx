@@ -33,6 +33,11 @@ const tracks: Track[] = [
     title: "La fille du père Noël",
     dj: "Florence",
   },
+  {
+    src: "/star_wars_samba.mp3",
+    title: "Star Wars Samba",
+    dj: "Vincent",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
