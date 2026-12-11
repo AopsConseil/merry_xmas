@@ -53,6 +53,11 @@ const tracks: Track[] = [
     title: "Santa Claus Wants Some Lovin'",
     dj: "Benjamin",
   },
+  {
+    src: "/inner_circle.aac",
+    title: "Inner Circle",
+    dj: "Maxime",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
