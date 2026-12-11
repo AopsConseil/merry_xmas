@@ -38,6 +38,21 @@ const tracks: Track[] = [
     title: "Star Wars Samba",
     dj: "Vincent",
   },
+  {
+    src: "/blue_christmas.mp3",
+    title: "Blue Christmas",
+    dj: "Eliot",
+  },
+  {
+    src: "/i_saw_mommy_kissing_santa_claus.aac",
+    title: "I Saw Mommy Kissing Santa Claus",
+    dj: "Nathalie",
+  },
+  {
+    src: "/santa_claus_wants_some_lovin.mp3",
+    title: "Santa Claus Wants Some Lovin'",
+    dj: "Benjamin",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
