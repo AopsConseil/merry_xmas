@@ -58,6 +58,16 @@ const tracks: Track[] = [
     title: "Inner Circle",
     dj: "Maxime",
   },
+  {
+    src: "/oh_santa.mp3",
+    title: "Oh Santa!",
+    dj: "Nathalie",
+  },
+  {
+    src: "/tu_scendi_dalle_stelle.mp3",
+    title: "Tu Scendi Dalle Stelle",
+    dj: "Ivan",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
