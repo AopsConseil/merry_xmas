@@ -68,6 +68,16 @@ const tracks: Track[] = [
     title: "Tu Scendi Dalle Stelle",
     dj: "Ivan",
   },
+  {
+    src: "/merry_christmas_baby.mp3",
+    title: "Merry Christmas Baby",
+    dj: "Benjamin",
+  },
+  {
+    src: "/tri_martolood.m4a",
+    title: "Tri Martolood",
+    dj: "Anna-Louisa",
+  },
 ];
 
 /** Mélange de Fisher-Yates : toutes les chansons passent avant de se répéter. */
